@@ -1,0 +1,31 @@
+name: Bug report
+description: Something in EVO Core doesn't work as it should.
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! The easiest way is **EVO Core → 💬 (top bar) → Bug**: it fills in this form and the diagnostics for you.
+        This repository is public: don't paste passwords, tokens or other private data.
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: What went wrong, and what did you expect instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open …
+        2. Click …
+        3. …
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Diagnostics
+      description: Version, Windows, game build and the last lines of EVO Core's logs (filled in by the app).
+      render: text
