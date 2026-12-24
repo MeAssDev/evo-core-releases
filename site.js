@@ -1,4 +1,4 @@
-// EVO Paddock site: launcher replica, in-game scene, scroll reveal, latest release from the public releases repo.
+// EVO Core site: launcher replica, in-game scene, scroll reveal, latest release from the public releases repo.
 (function () {
   "use strict";
   var REPO = "MeAssDev/evo-paddock-releases";
@@ -64,7 +64,7 @@
   }
   secs.forEach(function (b) { b.addEventListener("click", function () { show(b.dataset.sec); }); });
 
-  // car / track pickers – real previews and names from data/data.json when present (exported from EVO Paddock's cache)
+  // car / track pickers – real previews and names from data/data.json when present (exported from EVO Core's cache)
   var cars = [{ name: "Porsche 992 GT3 R", brand: "Porsche" }, { name: "BMW M4 GT3", brand: "BMW" }, { name: "Ferrari 296 GT3", brand: "Ferrari" },
     { name: "Mazda MX-5 ND Cup", brand: "Mazda" }, { name: "Porsche 911 GT3 RS (992)", brand: "Porsche" }, { name: "BMW M4 CSL", brand: "BMW" }];
   var tracks = [{ name: "Brands Hatch", layouts: ["Grand Prix", "Indy"] }, { name: "Imola", layouts: ["Grand Prix"] }, { name: "Monza", layouts: ["Grand Prix"] },
@@ -152,6 +152,7 @@
       cars = d.cars.map(function (c) { return { name: c.name, brand: c.brand || c.name.split(" ")[0], "class": [c["class"], c.year].filter(Boolean).join(" · "), image: path(c.image) }; });
       var pref = cars.findIndex(function (c) { return c.name === "BMW M4 GT3"; }); if (pref < 0) pref = cars.findIndex(function (c) { return /GT3/.test(c.name); });
       setCar(pref < 0 ? 0 : pref);
+      showroom.render();
       var road = cars.find(function (c) { return c.name === "BMW M4 CSL"; }) || cars[0];
       var fc = $(".f-side .vcard");
       paintCard(fc, road, true);
@@ -229,8 +230,6 @@
     });
   }
   tabs("#modes span", function (t) { $("#sessInfo").textContent = sess[t.textContent] || ""; });
-  tabs(".smalltabs span"); tabs("#finish span", function (t, i) { $(".showcar").style.filter = ["", "saturate(1.2) brightness(1.1) drop-shadow(0 26px 18px rgba(0,0,0,.7))", "saturate(.7) brightness(.85) drop-shadow(0 26px 18px rgba(0,0,0,.7))"][i]; });
-  tabs("#doors span", function (t, i) { $(".showcar").classList.toggle("doors", i === 1); });
   tabs(".cats span"); tabs(".filters .seg span");
 
   // loading popup – the steps the app reads from the game log
@@ -264,32 +263,166 @@
   });
   $$(".tg, .sw, .chk").forEach(function (t) { t.addEventListener("click", function () { t.classList.toggle("on"); }); });
 
-  // showroom: paint and drag-to-turn
-  $$("#sw button").forEach(function (b) {
-    b.addEventListener("click", function () {
-      $$("#sw button").forEach(function (x) { x.classList.toggle("on", x === b); });
-      var cs = getComputedStyle(b);
-      $("#p0").setAttribute("stop-color", cs.getPropertyValue("--c").trim());
-      $("#p1").setAttribute("stop-color", cs.getPropertyValue("--d").trim());
+  // showroom: catalogue (brands → hero → cars) and configurator with the app's six tabs
+  var showroom = (function () {
+    var brand = null, car = null, tab = 0, rotY = 0, zoom = 1;
+    var PAINT = [["Guards Red", "#d0172f"], ["Racing Yellow", "#f2c230"], ["Shark Blue", "#1f6fd1"], ["Python Green", "#5fb83a"], ["Lava Orange", "#f06a1d"],
+      ["GT Silver", "#b8bcc4"], ["Carrara White", "#eceae4"], ["Jet Black", "#16181d"], ["Gentian Blue", "#1e2f6b"], ["Ruby Star", "#c2185b"]];
+    function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+    function brandsOf() {
+      var m = {};
+      cars.forEach(function (c) { (m[c.brand] = m[c.brand] || []).push(c); });
+      return Object.keys(m).sort().map(function (b) { return { name: b, cars: m[b] }; });
+    }
+    function meta(c) { return [c.year, c["class"] && c["class"].split(" · ")[0], "Factory livery"].filter(Boolean).join(" · "); }
+    function hero(c) {
+      car = c;
+      var h = $("#srHero"), p = nameGradient(h, c.name, true);
+      h.style.backgroundImage = (c.image ? img(c.image) + "," : "") + "linear-gradient(45deg," + p[0] + "," + p[1] + ")";
+      $("#srGhost").textContent = c.brand;
+      $("#srBrand").textContent = c.brand.toUpperCase();
+      $("#srName").textContent = c.name;
+      $("#srMeta").textContent = meta(c);
+      $$("#srCars .pk-tile").forEach(function (t) { t.classList.toggle("on", t._car === c); });
+    }
+    function pickBrand(b) {
+      brand = b;
+      $$("#srBrands .sr-b").forEach(function (x) { x.classList.toggle("on", x._b === b); });
+      var grid = $("#srCars"); grid.textContent = "";
+      b.cars.forEach(function (c) {
+        var t = el("div", "pk-tile"); t._car = c;
+        var p = nameGradient(t, c.name, true);
+        if (c.image) t.style.backgroundImage = img(c.image) + ", linear-gradient(45deg," + p[0] + "," + p[1] + ")";
+        var nm = el("div", "vname"), sp = el("span", null, c.name);
+        if (c["class"]) sp.appendChild(el("small", null, c["class"]));
+        nm.appendChild(sp); t.appendChild(nm);
+        t.addEventListener("click", function () { hero(c); });
+        t.addEventListener("dblclick", function () { hero(c); configure(); });
+        grid.appendChild(t);
+      });
+      hero(b.cars[0]);
+    }
+    function render() {
+      var list = $("#srBrands"); list.textContent = "";
+      var bs = brandsOf();
+      bs.forEach(function (b) {
+        var r = el("div", "sr-b"); r._b = b;
+        r.appendChild(el("span", null, b.name)); r.appendChild(el("em", null, String(b.cars.length)));
+        r.addEventListener("click", function () { pickBrand(b); });
+        list.appendChild(r);
+      });
+      var start = bs.find(function (b) { return b.name === "Porsche"; }) || bs[0];
+      pickBrand(start);
+      var gt3rs = start.cars.find(function (c) { return /GT3 RS/.test(c.name); });
+      if (gt3rs) hero(gt3rs);
+    }
+    // configurator
+    function swatches(parent, label, chosen, onPick) {
+      parent.appendChild(el("div", "lbl", label));
+      var row = el("div", "sr-sw");
+      PAINT.forEach(function (c, i) {
+        var b = el("button"); b.style.setProperty("--c", c[1]); b.title = c[0];
+        if (i === chosen) b.classList.add("on");
+        b.addEventListener("click", function () { $$("button", row).forEach(function (x) { x.classList.toggle("on", x === b); }); if (onPick) onPick(c); });
+        row.appendChild(b);
+      });
+      parent.appendChild(row);
+    }
+    function pills(parent, label, opts, on) {
+      parent.appendChild(el("div", "lbl", label));
+      var seg = el("div", "seg");
+      opts.forEach(function (o, i) {
+        var x = el("span", i === (on || 0) ? "on" : "", o);
+        x.addEventListener("click", function () { $$("span", seg).forEach(function (y) { y.classList.toggle("on", y === x); }); });
+        seg.appendChild(x);
+      });
+      parent.appendChild(seg);
+    }
+    function part(parent, name, sub, open) {
+      var r = el("div", "sr-part" + (open ? " on" : ""));
+      var chip = el("i"); chip.style.background = PAINT[0][1];
+      r.appendChild(chip);
+      var t = el("div"); t.appendChild(el("b", null, name)); t.appendChild(el("small", "muted", sub)); r.appendChild(t);
+      parent.appendChild(r);
+      return chip;
+    }
+    function body() {
+      var b = $("#srBody"); b.textContent = ""; b.scrollTop = 0;
+      if (tab === 0) {
+        b.appendChild(el("div", "lbl", "Start from"));
+        ["Factory livery", "My configuration from the game", "Saved: Track day", "Saved: Night race"].forEach(function (n, i) {
+          var r = el("div", "sr-part" + (i === 0 ? " on" : ""));
+          var th = el("i", "thumb"); if (car.image) th.style.backgroundImage = img(car.image);
+          r.appendChild(th);
+          var t = el("div"); t.appendChild(el("b", null, n)); t.appendChild(el("small", "muted", i < 2 ? (i ? "last_season" : "from the game") : "variant")); r.appendChild(t);
+          r.addEventListener("click", function () { $$(".sr-part", b).forEach(function (x) { x.classList.toggle("on", x === r); }); $("#srCBase").textContent = n; });
+          b.appendChild(r);
+        });
+      } else if (tab === 1) {
+        var chip = part(b, "Body paint", "SKIN · CARPAINT", true);
+        swatches(b, "Factory colours", 0, function (c) { chip.style.background = c[1]; $("#srCBase").textContent = c[0] + " · unsaved changes"; });
+        pills(b, "Finish", ["Gloss", "Metallic", "Pearl", "Matte", "Satin"], 1);
+        part(b, "Roof", "CARBON", false); part(b, "Mirrors", "BODY", false);
+      } else if (tab === 2) {
+        pills(b, "Rim design", ["Factory", "Forged 10-spoke", "Centre lock", "Aftermarket"], 0);
+        var r = part(b, "Rims", "RIM", true);
+        swatches(b, "Rim colour", 7, function (c) { r.style.background = c[1]; });
+        var cal = part(b, "Brake calipers", "CALIPER", false); cal.style.background = "#f2c230";
+      } else if (tab === 3) {
+        ["Seats", "Leather", "Stitching", "Steering wheel", "Alcantara"].forEach(function (n, i) { part(b, n, ["SEAT", "LEATHER", "TRIM", "STEER", "ALCANT"][i], i === 0); });
+        swatches(b, "Colour", 7);
+      } else if (tab === 4) {
+        ["Rear wing", "Splitter", "Window frames", "Badges"].forEach(function (n, i) { part(b, n, ["CARBON", "CARBON", "BODY", "BADGE"][i], i === 0); });
+        swatches(b, "Colour", 7);
+      } else {
+        b.appendChild(el("div", "lbl", "Race number"));
+        b.appendChild(el("div", "tbox sr-num", "7"));
+        [["Ballast", 0, 50, 10, " kg"], ["Restrictor", 0, 20, 0, " %"]].forEach(function (x) {
+          var lab = el("label", "sr-range");
+          var head = el("span", null, x[0] + ": "), val = el("b", null, x[3] + x[4]); head.appendChild(val);
+          var r = document.createElement("input"); r.type = "range"; r.min = x[1]; r.max = x[2]; r.value = x[3];
+          function u() { val.textContent = r.value + x[4]; r.style.setProperty("--p", (r.value - r.min) / (r.max - r.min) * 100 + "%"); }
+          r.addEventListener("input", u); u();
+          lab.appendChild(head); lab.appendChild(r); b.appendChild(lab);
+        });
+        b.appendChild(el("p", "muted sr-note", "Pick a saved variant in Drive and Free Roam – the game gets it on quick launch."));
+      }
+    }
+    function stage() {
+      var st = $("#srStage");
+      st.style.setProperty("--img", car.image ? img(car.image) : "none");
+      var p = nameGradient(st, car.name, true);
+      st.classList.toggle("noimg", !car.image);
+      rotY = 0; zoom = 1; st.style.setProperty("--ry", "0deg"); st.style.setProperty("--z", 1);
+    }
+    function configure() {
+      $("#srCatalog").hidden = true; $("#srConfig").hidden = false; $(".sr-brands").hidden = true;
+      $("#srCName").textContent = car.name; $("#srCBase").textContent = "Factory livery";
+      tab = 0; $$("#srTabs span").forEach(function (t, i) { t.classList.toggle("on", i === 0); });
+      stage(); body();
+    }
+    $("#srConfigure").addEventListener("click", configure);
+    $("#srBack").addEventListener("click", function () { $("#srCatalog").hidden = false; $("#srConfig").hidden = true; $(".sr-brands").hidden = false; });
+    $$("#srTabs span").forEach(function (t, i) {
+      t.addEventListener("click", function () { tab = i; $$("#srTabs span").forEach(function (x) { x.classList.toggle("on", x === t); }); body(); });
     });
-  });
-  (function () {
-    var st = $("#stage3d"), car = $(".showcar"), x0 = null, flip = 1, zoom = 1;
-    st.addEventListener("pointerdown", function (e) { x0 = e.clientX; });
-    window.addEventListener("pointerup", function () { x0 = null; });
-    st.addEventListener("pointermove", function (e) {
-      if (x0 === null) return;
-      var d = (e.clientX - x0) / 120;
-      var s = Math.cos(d * Math.PI / 2) * flip;
-      car.style.transform = "scale(" + zoom + ") scaleX(" + (Math.abs(s) < .08 ? .08 * Math.sign(s || 1) : s) + ")";
-      if (Math.abs(d) >= 2) { flip = -flip; x0 = e.clientX; }
-    });
-    st.addEventListener("wheel", function (e) {
-      e.preventDefault();
-      zoom = Math.max(.7, Math.min(1.25, zoom - e.deltaY / 1000));
-      car.style.transform = "scale(" + zoom + ")";
-    }, { passive: false });
+    $("#srDrive").addEventListener("click", function () { setCar(cars.indexOf(car)); show("drive"); launch(); });
+    $("#srGo").addEventListener("click", function () { setCar(cars.indexOf(car)); show("drive"); launch(); });
+    (function () {
+      var st = $("#srStage"), x0 = null, moved = 0, doors = false;
+      st.addEventListener("pointerdown", function (e) { x0 = e.clientX; moved = 0; st.setPointerCapture(e.pointerId); });
+      st.addEventListener("pointerup", function () { if (x0 !== null && moved < 4) { doors = !doors; $("#srDoors").textContent = "Doors: " + (doors ? "open" : "closed"); } x0 = null; });
+      st.addEventListener("pointermove", function (e) {
+        if (x0 === null) return;
+        moved += Math.abs(e.clientX - x0);
+        rotY = Math.max(-18, Math.min(18, rotY + (e.clientX - x0) / 8)); x0 = e.clientX;
+        st.style.setProperty("--ry", rotY + "deg");
+      });
+      st.addEventListener("wheel", function (e) { e.preventDefault(); zoom = Math.max(.8, Math.min(1.6, zoom - e.deltaY / 800)); st.style.setProperty("--z", zoom); }, { passive: false });
+    })();
+    return { render: render };
   })();
+  showroom.render();
 
   // mods: drop highlight and install
   (function () {
@@ -381,7 +514,8 @@
       list = list.filter(function (r) { return !r.draft && /^v\d/.test(r.tag_name); });
       if (!list.length) { renderChanges({}); return; }
       var latest = list[0], ver = latest.tag_name.replace(/^v/, "");
-      var exe = (latest.assets || []).filter(function (a) { return /\.exe$/i.test(a.name); })[0];
+      var exes = (latest.assets || []).filter(function (a) { return /\.exe$/i.test(a.name); });
+      var exe = exes.filter(function (a) { return a.name === "EvoCore.exe"; })[0] || exes[0];
       $("#ver").textContent = "v" + ver + (exe ? " · " + Math.round(exe.size / 1048576) + " MB" : "") + " · Windows 10/11";
       $("#relpill").textContent = "v" + ver;
       $(".dot", $("#relpill").parentNode).classList.add("on");
