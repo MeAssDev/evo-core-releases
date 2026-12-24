@@ -1,0 +1,21 @@
+name: Feedback
+description: Your opinion about EVO Core – what you like, what bothers you.
+title: "[Feedback] "
+labels: ["feedback"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for your feedback! This repository is public: don't paste private data.
+  - type: textarea
+    id: description
+    attributes:
+      label: Your feedback
+    validations:
+      required: true
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Diagnostics
+      description: Version and Windows (filled in by the app, optional).
+      render: text
