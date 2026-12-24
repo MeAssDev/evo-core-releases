@@ -1,7 +1,7 @@
 // EVO Core site: launcher replica, in-game scene, scroll reveal, latest release from the public releases repo.
 (function () {
   "use strict";
-  var REPO = "MeAssDev/evo-paddock-releases";
+  var REPO = "MeAssDev/evo-core-releases";
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;

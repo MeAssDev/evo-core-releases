@@ -15,6 +15,7 @@ next to the Polish one in docs/releases/CHANGELOG.md.
 - Ready for Assetto Corsa EVO 0.10.2: after every game update EVO Core refreshes car and track previews, registers track mods again and checks compatibility with the new version.
 - New: Settings → Backups → “Compatibility with the game version” (game file schemas, quick start arguments, code the in-game add-on uses, content.kspkg) with a report.
 - Quick start: when a newer game writes session fields EVO Core doesn't know yet, the session is saved without losing them.
+- The website and releases moved to an EVO Core address: https://meassdev.github.io/evo-core-releases/. Older versions keep updating themselves.
 
 ## 0.9.663
 - New EVO Paddock website with a live replica of the launcher and the in-game apps.
