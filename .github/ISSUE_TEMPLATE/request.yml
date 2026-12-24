@@ -1,0 +1,22 @@
+name: Feature request
+description: An idea for something new in EVO Core.
+title: "[Request] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the idea! This repository is public: don't paste private data.
+  - type: textarea
+    id: description
+    attributes:
+      label: What would you like?
+      description: Describe the feature and how you would use it.
+    validations:
+      required: true
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Diagnostics
+      description: Version and Windows (filled in by the app, optional).
+      render: text
