@@ -1,15 +1,17 @@
-# EVO Paddock
+# EVO Core
 
-**Menedżer i launcher do Assetto Corsa EVO** – w stylu Content Managera z AC1. Jeden plik `EvoPaddock.exe`, bez instalacji.
+*The Core of Your EVO Experience.*
+
+**Menedżer i launcher do Assetto Corsa EVO** – w stylu Content Managera z AC1. Jeden plik `EvoCore.exe`, bez instalacji.
 *A Content Manager-style manager and launcher for Assetto Corsa EVO. One exe, no install.*
 
 ## ⬇ Pobierz / Download
 
-🌐 **Strona / Website:** https://meassdev.github.io/evo-paddock-releases/
+🌐 **Strona / Website:** https://meassdev.github.io/evo-core-releases/
 
-**[Najnowsza wersja → EvoPaddock.exe](https://github.com/MeAssDev/evo-paddock-releases/releases/latest)**
+**[Najnowsza wersja → EvoCore.exe](https://github.com/MeAssDev/evo-core-releases/releases/latest)**
 
-Pobierz `EvoPaddock.exe` i uruchom (np. z pulpitu). Nie wymaga instalowania .NET. Dane trzyma w `%AppData%\EvoPaddock`.
+Pobierz `EvoCore.exe` i uruchom (np. z pulpitu). Nie wymaga instalowania .NET. Dane trzyma w `%AppData%\EvoPaddock`.
 Nowe wersje aplikacja pobiera sama (Ustawienia → Aktualizacje, tam też biblioteka starszych wersji).
 
 Wymagania: Windows 10/11 64-bit, Assetto Corsa EVO ze Steam.
@@ -35,4 +37,4 @@ Wymagania: Windows 10/11 64-bit, Assetto Corsa EVO ze Steam.
 
 ## Zmiany
 
-Opis każdej wersji jest przy [wydaniach](https://github.com/MeAssDev/evo-paddock-releases/releases).
+Opis każdej wersji jest przy [wydaniach](https://github.com/MeAssDev/evo-core-releases/releases).
