@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: EVO Core website
+    url: https://meassdev.github.io/evo-core-releases/
+    about: Download, changelog and what EVO Core can do.
